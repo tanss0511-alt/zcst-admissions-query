@@ -128,16 +128,20 @@ dialog button {
   white-space: nowrap;
   overflow-wrap: normal;
 }
-#pendingPreview,
 .archive-grid {
-  --columns: 6;
+  --columns: 4;
   --tile-gap: 4px;
   font-size: .75rem;
   display: grid;
   gap: var(--tile-gap);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, max(7em, calc((100% + var(--tile-gap)) / var(--columns) - var(--tile-gap)))), 1fr));
 }
-.archive-grid { --columns: 4; }
+#pendingPreview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  font-size: .75rem;
+}
 .slot-tile .slot-time { display: block; font-variant-numeric: tabular-nums; }
 .slot-tile .slot-date,
 .slot-tile .slot-time,
@@ -149,7 +153,7 @@ dialog button {
 #bookingPage .week-front .stat summary { white-space: nowrap; }
 .booking-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(6rem, calc(50% - 5rem), 40%);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: 8px;
   align-items: start;
 }
@@ -170,6 +174,16 @@ dialog button {
   white-space: nowrap;
 }
 #bookingPage .pending-tile p { margin: 0; }
+.pending-tile { position: relative; }
+#pendingPreview .slot-date, #pendingPreview .slot-time { white-space: normal; }
+.pending-tile button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.pending-tile:focus-within { outline: 2px solid #0875a8; outline-offset: 1px; }
 #bookingPage #form {
   scroll-margin-top: 4rem;
   grid-template-columns: minmax(0, 1fr);
@@ -178,7 +192,7 @@ dialog button {
 #bookingPage #reservationTitle, #bookingPage #pendingTitle { font-size: 15px; }
 .booking-choices {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
   gap: 4px;
 }
@@ -267,9 +281,18 @@ dialog button {
   }
 }
 @media (max-width: 480px) {
+  #bookingPage .booking-layout > section { padding: 5px; }
+  #bookingPage .booking-layout > .pending-front { padding-inline: 3px; }
+  #pendingPreview { gap: 3px; font-size: .6875rem; }
+  #pendingPreview .pending-tile { padding: 4px 1px; }
+  #pendingPreview .slot-time { font: 600 1em/1.35 Arial, sans-serif; font-variant-numeric: tabular-nums; }
+  #pendingPreview .manage-prefix { display: none; }
   #form .booking-choices label, #form .booking-notes label { font-size: 11px; }
   .booking-choices .compact-choice .choice-display { font-size: 12px; }
   .booking-choices { gap: 4px 3px; }
+}
+@media (max-width: 359px) {
+  .booking-layout { grid-template-columns: 43% minmax(0, 1fr); }
 }
 
 /* Small form text triggers automatic focus zoom in iOS WebKit. */

@@ -20,36 +20,62 @@ body[data-system=gaokao]{background:#faf6f0}body[data-system=gaokao]>header{back
 
 /* Keep the weekly schedule compact; archive details open only when requested. */
 .week-toolbar {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto auto;
   align-items: center;
   gap: 6px;
 }
-.week-heading { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-#bookingPage .week-heading h2 { margin: 0; line-height: 1.25; }
-#weekTitle span { display: inline-block; }
-#weekHelp { font-size: 12px; }
-.week-toolbar select { width: auto; max-width: 100%; min-height: 34px; }
-#bookingPage .sync-row #connection { flex: 1; }
-#bookingPage .sync-row .jump-book {
+#bookingPage #weekTitle { margin: 0; font-size: 15px; line-height: 1.2; white-space: nowrap; }
+.week-title-short, .week-start { display: none; }
+.week-choice .choice-display { gap: 4px; flex-wrap: nowrap; }
+.week-toolbar .jump-book, .week-toolbar #refresh {
   display: inline-flex;
   align-items: center;
-  align-self: stretch;
-  padding-inline: 5px;
+  justify-content: center;
+  min-height: 32px;
+  padding: 3px 7px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
 }
-@media (max-width: 640px) {
-  #weekHelp { display: none; }
+.week-sync summary {
+  padding: 7px 2px;
+  color: #45647a;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-@media (max-width: 369px) {
-  #bookingPage .week-heading h2 { font-size: 14px; }
-  #bookingPage .week-toolbar select { padding-inline: 4px; }
+.week-sync[data-state=error] summary { color: #aa351c; }
+#bookingPage .week-sync #connection {
+  position: absolute;
+  z-index: 4;
+  inset-inline-end: 0;
+  top: 100%;
+  width: max-content;
+  max-width: 100%;
+  margin: 2px 0 0;
+  padding: 7px 9px;
+  border: 1px solid #b8cbd9;
+  border-radius: 6px;
+  background: #fff;
+  color: #25445c;
+  font-size: 12px;
+}
+@media (min-width: 521px) {
+  .week-sync[data-state=ready] summary::before { content: "已同步 "; }
+}
+@media (max-width: 520px) {
+  .week-toolbar { gap: 4px; }
+  .week-title-full { display: none; }
+  .week-title-short { display: inline; }
+  #bookingPage #weekTitle { font-size: 14px; }
+  .week-toolbar .jump-book, .week-toolbar #refresh { padding-inline: 5px; }
 }
 @media (max-width: 350px) {
-  #weekTitle .week-frequency { display: none; }
+  .week-toolbar .week-range, .week-toolbar .jump-prefix { display: none; }
+  .week-toolbar .week-start { display: inline; }
 }
-#bookingPage .week-front .sync-row{margin:2px 0;min-height:28px}
-#bookingPage .week-front .sync-row p{margin:0;font-size:11px;line-height:1.25}
-#bookingPage .week-front .sync-row button{min-height:28px;padding:4px 8px;font-size:12px;line-height:1.25}
 #bookingPage #rotation{padding:5px 7px;margin:3px 0;font-size:12px;line-height:1.35}
 #bookingPage #rotation.rotation-assigned {
   display: flex;
@@ -144,7 +170,71 @@ dialog button {
   white-space: nowrap;
 }
 #bookingPage .pending-tile p { margin: 0; }
-#bookingPage #form { scroll-margin-top: 4rem; }
+#bookingPage #form {
+  scroll-margin-top: 4rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+#bookingPage #reservationTitle, #bookingPage #pendingTitle { font-size: 15px; }
+.booking-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 4px;
+}
+#form .booking-choices label, #form .booking-notes label {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.compact-choice { position: relative; display: block; min-width: 0; }
+.choice-display { display: none; }
+.compact-choice.has-display .choice-display {
+  display: flex;
+  align-items: center;
+  align-content: center;
+  flex-wrap: wrap;
+  min-height: 32px;
+  padding: 2px 11px 2px 4px;
+  border: 1px solid #b6cad8;
+  border-radius: 6px;
+  background: #fff;
+  color: #193c55;
+  font-size: 13px;
+  line-height: 1.15;
+}
+.choice-display > span { white-space: nowrap; }
+.booking-choices #date + .choice-display { column-gap: 2px; }
+.week-choice.has-display .choice-display { flex-wrap: nowrap; padding-inline: 6px 14px; }
+.compact-choice.has-display::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 5px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border: solid #536d80;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-65%) rotate(45deg);
+  pointer-events: none;
+}
+/* The native select covers the whole visible control and keeps iOS focus at normal zoom. */
+.compact-choice.has-display select {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.compact-choice select:disabled + .choice-display { color: #647a89; background: #f4f7f9; }
+.compact-choice select:focus-visible + .choice-display { outline: 2px solid #0875a8; outline-offset: 1px; }
+#form #submit { min-height: 34px; padding: 5px 8px; font-size: 13px; }
+#form [hidden], #form p:empty { display: none; }
 #form .booking-notes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -155,13 +245,13 @@ dialog button {
   display: block;
   box-sizing: border-box;
   width: 100%;
-  height: 2.25rem;
-  min-height: 2.25rem;
-  padding: 5px 7px;
-  line-height: 1.4;
+  height: 2rem;
+  min-height: 2rem;
+  padding: 3px 5px;
+  line-height: 1.35;
 }
+#form .booking-notes ::placeholder { font-size: 13px; }
 #form .booking-notes label small { color: #536d80; white-space: nowrap; }
-#form .form-field:has(#slot option[data-note]:checked) { grid-column: 1 / -1; }
 #slotDetailDialog .row > button { flex: none; }
 @media (max-width: 600px) {
   #bookingPage .week-front .stat { padding-inline: 4px; }
@@ -172,12 +262,14 @@ dialog button {
 @media (max-width: 760px) {
   .booking-layout { gap: 5px; }
   #bookingPage .booking-layout > section { padding: 6px; }
-  #bookingPage #form { column-gap: 5px; }
-  #bookingPage #form select { padding-inline: 3px 1px; }
-  #bookingPage #form,
   #form .time-pair {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr));
   }
+}
+@media (max-width: 480px) {
+  #form .booking-choices label, #form .booking-notes label { font-size: 11px; }
+  .booking-choices .compact-choice .choice-display { font-size: 12px; }
+  .booking-choices { gap: 4px 3px; }
 }
 
 /* Small form text triggers automatic focus zoom in iOS WebKit. */

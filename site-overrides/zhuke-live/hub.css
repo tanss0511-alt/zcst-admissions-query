@@ -121,6 +121,29 @@ dialog button {
 .slot-tile p { overflow-wrap: normal; }
 .slot-tile button { min-height: 32px; }
 #bookingPage .week-front .stat summary { white-space: nowrap; }
+.booking-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(6rem, calc(50% - 5rem), 40%);
+  gap: 8px;
+  align-items: start;
+}
+#bookingPage .booking-layout > section { min-width: 0; margin: 0; }
+#bookingPage .pending-front h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  color: #874809;
+}
+#pendingCount {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #fff0d6;
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+#bookingPage .pending-tile p { margin: 0; }
 #bookingPage #form { scroll-margin-top: 4rem; }
 #form .booking-notes {
   display: grid;
@@ -137,19 +160,24 @@ dialog button {
   padding: 5px 7px;
   line-height: 1.4;
 }
+#form .booking-notes label small { color: #536d80; white-space: nowrap; }
+#form .form-field:has(#slot option[data-note]:checked) { grid-column: 1 / -1; }
 #slotDetailDialog .row > button { flex: none; }
 @media (max-width: 600px) {
   #bookingPage .week-front .stat { padding-inline: 4px; }
   #bookingPage .week-front .stat .group-times { line-height: 1.45; }
   #bookingPage .slot-tile p { margin: 0; }
   #bookingPage .form-field label { line-height: 1.35; }
-  #bookingPage #form select { padding-inline: 3px; }
 }
-@media (max-width: 369px) {
-  #bookingPage #form { grid-template-columns: repeat(2, minmax(0,1fr)); }
-}
-@media (max-width: 600px) {
-  #form .form-field:has(#slot option[data-note]:checked) { grid-column: span 2; }
+@media (max-width: 760px) {
+  .booking-layout { gap: 5px; }
+  #bookingPage .booking-layout > section { padding: 6px; }
+  #bookingPage #form { column-gap: 5px; }
+  #bookingPage #form select { padding-inline: 3px 1px; }
+  #bookingPage #form,
+  #form .time-pair {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr));
+  }
 }
 
 /* Small form text triggers automatic focus zoom in iOS WebKit. */
@@ -160,8 +188,3 @@ dialog button {
   }
 }
 
-@media (min-width: 370px) and (max-width: 420px) {
-  #bookingPage #form {
-    grid-template-columns: minmax(7.5rem, 1fr) repeat(2, minmax(0, 1fr));
-  }
-}

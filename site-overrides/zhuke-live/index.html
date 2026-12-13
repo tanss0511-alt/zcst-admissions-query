@@ -60,6 +60,7 @@ details.fold{border:1px solid #dbe5ee;border-radius:10px;margin:12px 0;padding:1
 }
 .slot-lead { display:inline-flex; align-items:baseline; justify-content:center; white-space:nowrap; }
 .slot-identity .slot-team { color:#536b80; }
+.slot-identity > .slot-team { flex:0 0 100%; text-align:center; }
 .slot-identity .slot-dot { margin-inline:2px; color:#57778b; font-weight:700; }
 .slot-identity .slot-name { font-weight:650; white-space:nowrap; }
 @media (max-width:580px) {
@@ -80,6 +81,7 @@ details.fold{border:1px solid #dbe5ee;border-radius:10px;margin:12px 0;padding:1
 }
 @container (max-width:66px) {
   .slot-lead {transform:scaleX(.85);}
+  #pendingPreview .slot-time {font-size:10px; letter-spacing:-.15px;}
 }
 @container (max-width:62px) {
   .slot-lead {transform:scaleX(.79);}
@@ -610,10 +612,16 @@ function slotTile(r,archived=false){
    const team=teamOf(r.teacher)||r.team;
    const identity=el('p',undefined,'slot-identity');
    const lead=el('span',undefined,'slot-lead');
-   if(team) lead.append(el('span',team,'slot-team'),el('span','·','slot-dot'));
-   lead.append(el('span',people[0],'slot-name'));
+   if (team) {
+     const group=el('span',team,'slot-team');
+     if (people.length>1) identity.append(group);
+     else lead.append(group,el('span','·','slot-dot'));
+   }
+   people.forEach((name,index)=>{
+     if (index) lead.append(el('span','·','slot-dot'));
+     lead.append(el('span',name,'slot-name'));
+   });
    identity.append(lead);
-   for (const person of people.slice(1)) identity.append(el('span',person,'slot-name'));
    tile.append(identity);
  }
  const view=el('button',archived?'查看详情':undefined);

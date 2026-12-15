@@ -222,7 +222,16 @@ dialog .menu-shell select, .menu-shell select option { font-size:var(--choice-si
 #accountTotals{margin-bottom:8px}
 .account-kpi{color:white;border-radius:12px;padding:var(--gutter);background:linear-gradient(115deg,#0a548e,#1467b9)}
 .account-kpi+.account-kpi{background:linear-gradient(115deg,#006568,#087f7b)}
-.account-kpi>span{font-weight:600}
+.account-heading{display:flex;align-items:baseline;justify-content:space-between;column-gap:4px;flex-wrap:wrap;white-space:nowrap}
+.account-heading>span{font-weight:600}
+.account-heading small{margin-left:auto;font-weight:500}
+@media(max-width:409px){
+ .account-heading>span{font-size:clamp(12px,3.35vw,13px)}
+ #accountTotals .account-heading small{font-size:11px}
+}
+@media(max-width:359px){
+ .account-heading .account-prefix{display:none}
+}
 .account-amount{display:flex;align-items:baseline;gap:4px;white-space:nowrap;margin:3px 0 7px}
 .account-amount strong{font-size:clamp(23px,6.6vw,34px);font-weight:720;letter-spacing:-.02em;line-height:1.25}
 .account-amount span,.account-kpi small,.account-strip span{font-size:var(--small);color:#f0fbff}
@@ -230,7 +239,6 @@ dialog .menu-shell select, .menu-shell select option { font-size:var(--choice-si
 .account-strip>div:nth-child(2){text-align:center}
 .account-strip>div:last-child{text-align:right}
 .account-strip b{display:block;font-size:clamp(13px,3.74vw,17px)}
-.account-kpi small{display:block;margin-top:5px}
 .account-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 #accountPanel table{width:100%;border-collapse:collapse;white-space:nowrap}
 #accountPanel :is(th,td){font-size:var(--text);text-align:right;padding:7px 3px;vertical-align:top;border:0}
@@ -263,9 +271,6 @@ dialog .menu-shell select, .menu-shell select option { font-size:var(--choice-si
 .account-top>div:not(:first-child){text-align:right;white-space:nowrap}
 .account-top b{display:block}
 .account-top>div:nth-child(2) b{color:#0867ad}
-.account-info{padding:1px 4px 12px;color:var(--soft);font-size:12px}
-.account-info summary{cursor:pointer;padding:7px 0;color:#355e77}
-.account-info p{margin:4px 0;line-height:1.55}
 @media(min-width:760px){
  .account-split{flex-direction:column;gap:6px}
  #accountViews{width:100%}
@@ -410,13 +415,6 @@ dialog .menu-shell select, .menu-shell select option { font-size:var(--choice-si
     <h3>各组播放最高作品</h3>
     <div id="accountBest"></div>
   </section>
-  <details class="account-info">
-    <summary>统计说明与更新方式</summary>
-    <p>本页按账号统计已导入的作品，剔除直播回放和无标题作品。同一作品采用最近一次累计数据。「场次&amp;视频统计」按制作人登记，两处条数可能不同。</p>
-    <p>视频号点赞为喜欢与推荐之和，抖音使用原表点赞量。点赞率和关注率均按总播放量计算。作品关注与直播新增关注分开统计。</p>
-    <p>直播按平台原始记录累计，含周末实际开播，跨场未去重。视频号按场次统计，抖音按各组直播日报统计。「直播归档」以本工作台已登记结束的场次为准。缺失数据以“—”表示。</p>
-    <p>打开汇总页时同步珠科账号运营看板，停留期间每分钟检查一次。截止日期以原看板发布的数据为准。</p>
-  </details>
 </div>
 <section id="archiveSummary" hidden aria-labelledby="archiveTitle"><div class="row"><h2 id="archiveTitle">已结束直播 · 数据总览</h2><button type="button" onclick="refresh(false)">刷新</button></div><div class="archive-filter"><label for="archiveRange">范围</label><select id="archiveRange"><option value="all">全部已结束直播（含历史）</option><option value="month">本月已结束直播</option><option value="week">本周已结束直播</option></select></div><p id="archiveFreshness" class="muted" role="status">正在读取直播数据…</p><div id="archiveMetrics" class="archive-metrics"></div><h3>各小组已完成场次</h3><div id="archiveChart" role="img" aria-label="各小组已完成直播场次"></div><p id="archiveScale" class="muted"></p><p class="muted">按直播日期统计，仅计已登记结束的场次。双人直播计1场；跨组代播计入主主播所在组。</p></section><section id="archiveDetails" hidden><h2>直播明细</h2><div id="schedule"></div></section></div><div id="countsPage" class="view-page" hidden><section aria-labelledby="teacherChartTitle"><span id="teacherChartTitle" hidden>场次与视频统计</span><div class="counts-toolbar"><div class="group-buttons" role="group" aria-label="选择小组"><button type="button" data-group="陈闪荣组" aria-pressed="true">陈闪荣组</button><button type="button" data-group="谭霜霜组" aria-pressed="false">谭霜霜组</button><button type="button" data-group="杜一鸣组" aria-pressed="false">杜一鸣组</button></div><button class="counts-refresh" type="button" onclick="refresh(false)">刷新</button></div><select id="countGroup" hidden><option>陈闪荣组</option><option>谭霜霜组</option><option>杜一鸣组</option></select><p id="countFreshness" class="muted" role="status">正在读取统计…</p><div class="count-legend">
   <span><i class="done-key"></i>已完成</span><span><i class="pending-key"></i>待直播</span>
@@ -1126,8 +1124,12 @@ function kpi(title,value,unit,metrics,extra){
     item.append(el('span',label),el('b',fmt(v)));
     strip.append(item);
   }
-  card.append(el('span',title),amount,strip);
-  if(extra)card.append(el('small',extra));
+  const heading=el('div',undefined,'account-heading');
+  const label=el('span',title), note=el('small',extra);
+  if(title==='作品累计播放')label.replaceChildren(el('span','作品','account-prefix'),'累计播放');
+  if(extra==='各组直播日报累计')note.replaceChildren(el('span','各组直播','account-prefix'),'日报累计');
+  heading.append(label,note);
+  card.append(heading,amount,strip);
   return card;
 }
 function drawTotals(data,wx){
